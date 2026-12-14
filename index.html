@@ -17,6 +17,7 @@
     --sub: #9a9cc4;
     --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
     --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ease-soft: cubic-bezier(.33, 0, .2, 1);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; }   /* no scrollbar */
@@ -29,24 +30,32 @@
   }
 
   /* ---------- decoration ---------- */
-  .deco { position: fixed; z-index: 0; pointer-events: none; display: block; height: auto; }
 
-  .swirl { width: clamp(110px, 21vw, 360px); }
-  .swirl.tl { top: 0; left: 0; transform-origin: 0 0;
-    animation: swirlIn 1.4s var(--ease-out) both, drift 9s ease-in-out 1.4s infinite alternate; --from: -35% -35%; }
-  .swirl.br { bottom: 0; right: 0; rotate: 180deg; transform-origin: 100% 100%;
-    animation: swirlIn 1.4s var(--ease-out) .15s both, drift 11s ease-in-out 1.6s infinite alternate; --from: 35% 35%; }
+  .wave { position: fixed; z-index: 0; pointer-events: none; width: clamp(110px, 21vw, 360px); line-height: 0; }
+  .wave img { display: block; width: 100%; height: auto; transform-origin: 0 0; will-change: transform, translate, opacity;
+    --from: -35% -35%; animation: swirlIn 1.6s var(--ease-soft) both, drift 10s ease-in-out 1.6s infinite; }
+  .wave.tl { top: 0; left: 0; }
+  .wave.br { bottom: 0; right: 0; transform: rotate(180deg); }   /* same wave, turned to the opposite corner */
+  .wave.br img { animation-delay: .2s, 1.8s; }
   @keyframes swirlIn { from { opacity: 0; translate: var(--from); } to { opacity: 1; translate: 0 0; } }
-  @keyframes drift { from { transform: scale(1); } to { transform: scale(1.045); } }
+  @keyframes drift { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 
   .strip { position: fixed; z-index: 0; pointer-events: none; width: 72%; line-height: 0; }
-  .strip img { width: 100%; height: auto; display: block; transform-origin: 50% 100%;
-    animation: grow 1.3s var(--ease-out) .5s both, sway 6s ease-in-out 1.8s infinite alternate; }
+  .strip img { width: 100%; height: auto; display: block; transform-origin: 50% 100%; will-change: transform, scale, opacity;
+    animation: grow 2s var(--ease-soft) .5s both, sway 8s ease-in-out 2.5s infinite; }
   .strip.top { top: 0; left: 22.5%; transform: rotate(180deg); }
   .strip.bottom { bottom: 0; left: 7%; }
-  .strip.bottom img { animation-delay: .7s, 2s; }
-  @keyframes grow { from { opacity: 0; scale: 1 .35; } to { opacity: 1; scale: 1 1; } }
-  @keyframes sway { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } }
+  .strip.bottom img { animation-delay: .7s, 2.7s; }
+  @keyframes grow {
+    0%   { opacity: 0; scale: 1 .55; }
+    55%  { opacity: 1; }
+    100% { opacity: 1; scale: 1 1; }
+  }
+  @keyframes sway {            /* starts and ends at rest, so there is no jump when it begins */
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(.9deg); }
+    75% { transform: rotate(-.9deg); }
+  }
 
   /* ---------- content ---------- */
   .stage {
@@ -57,27 +66,9 @@
     transform: scale(var(--s, 1));        /* JS shrinks it only if the window is too short */
   }
 
-  /* Title: offset-outline effect */
-  h1 {
-    position: relative; isolation: isolate;
-    display: inline-block; margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    font-weight: 700;
-    font-size: clamp(2.2rem, 6.4vw, 5.2rem);
-    line-height: 1.12;
-    letter-spacing: .01em;
-    color: var(--title-fill);
-    -webkit-text-stroke: 4px var(--navy);
-    paint-order: stroke fill;
-    animation: titleIn 1s var(--ease-pop) .2s both;
-  }
-  h1::before {                              /* the offset copy behind the title */
-    content: attr(data-text);
-    position: absolute; z-index: -1;
-    top: .05em; left: .05em; right: -.05em; bottom: -.05em;
-    color: var(--navy);
-    -webkit-text-stroke: 4px var(--navy);
-  }
+  /* Title image */
+  h1 { margin: 0; line-height: 0; animation: titleIn 1.1s var(--ease-pop) .2s both; }
+  h1 img { display: block; margin: 0 auto; width: min(64vw, 1000px); min-width: 280px; height: auto; }
   @keyframes titleIn { from { opacity: 0; translate: 0 -40px; scale: .92; } to { opacity: 1; translate: 0 0; scale: 1; } }
 
   .welcome {
@@ -120,8 +111,6 @@
   @media (max-width: 700px) {
     .strip { width: 150%; }
     .strip.top, .strip.bottom { left: -25%; }
-    h1 { -webkit-text-stroke-width: 3px; }
-    h1::before { -webkit-text-stroke-width: 3px; }
     .icons { gap: 36px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -131,13 +120,13 @@
 </head>
 <body>
 
-<img class="deco swirl tl" src="images/bluewave.png" alt="" aria-hidden="true">
-<img class="deco swirl br" src="images/bluewave.png" alt="" aria-hidden="true">
+<div class="wave tl" aria-hidden="true"><img src="images/bluewave.png" alt=""></div>
+<div class="wave br" aria-hidden="true"><img src="images/bluewave.png" alt=""></div>
 <div class="strip top" aria-hidden="true"><img src="images/blueflowers.png" alt=""></div>
 <div class="strip bottom" aria-hidden="true"><img src="images/blueflowers.png" alt=""></div>
 
 <main class="stage" id="stage">
-  <h1 data-text="Alina Feng’s Website">Alina Feng’s Website</h1>
+  <h1><img src="images/title.png" alt="Alina Feng’s Website"></h1>
   <p class="welcome">Welcome! Please click on the icon below to get started.</p>
 
   <!-- Change href to the page you want the duck to open -->
